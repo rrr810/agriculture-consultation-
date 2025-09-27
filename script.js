@@ -12,8 +12,30 @@ document.querySelectorAll('nav a').forEach(anchor => {
 // Form submission
 document.getElementById('booking-form').addEventListener('submit', function(e) {
     e.preventDefault();
-    alert('Thank you for your booking request! We will contact you soon.');
-    this.reset();
+
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+
+    fetch('/submit-booking', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Thank you for your booking request! We will contact you soon.');
+            this.reset();
+        } else {
+            alert('There was an error sending your request. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('There was an error sending your request. Please try again.');
+    });
 });
 
 // Fade-in animation on scroll
